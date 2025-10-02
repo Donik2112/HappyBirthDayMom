@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>С Днём Рождения, Мама!</title>
+  <style>
+    :root{
+      --bg1: #ffd9e8;
+      --bg2: #fff5f8;
+      --accent: #ff5b8a;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: rgba(0,0,0,0.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial;}
+    body{
+      background: linear-gradient(180deg,var(--bg1) 0%, var(--bg2) 60%);
+      overflow:hidden;
+      display:flex;align-items:center;justify-content:center;padding:20px;
+    }
+
+    .card{
+      position:relative;
+      width:min(920px,95%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,250,252,0.95));
+      border-radius:20px;
+      box-shadow:0 10px 30px var(--shadow);
+      padding:30px;
+      overflow:visible;
+    }
+
+    /* фото */
+    .photo{
+      width:180px;height:180px;
+      border-radius:50%;
+      overflow:hidden;
+      box-shadow:0 8px 20px rgba(0,0,0,0.15);
+      margin:0 auto 20px;
+    }
+    .photo img{width:100%;height:100%;object-fit:cover}
+
+    .hearts{pointer-events:none;position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;border-radius:20px}
+    .heart{position:absolute;top:-40px;width:20px;height:20px;opacity:0.9;background:pink;transform:rotate(-45deg);border-radius:50% 50% 0 0;animation:fall linear forwards}
+    .heart::after,.heart::before{content:"";position:absolute;width:20px;height:20px;background:pink;border-radius:50%}
+    .heart::before{top:-10px;left:0;}
+    .heart::after{left:10px;top:0;}
+    @keyframes fall{0%{transform:translateY(-60px) rotate(-45deg);opacity:1}100%{transform:translateY(110vh) rotate(45deg);opacity:0.8}}
+
+    h1{margin:6px 0 8px;font-size:34px;color:#6b0b3a;text-align:center}
+    p.lead{margin:0 0 18px;color:#6b2e3f;opacity:0.95;text-align:center}
+
+    .wish{padding:22px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,245,248,0.85));box-shadow:0 6px 20px rgba(107,46,63,0.06);border:1px solid rgba(255,91,138,0.06)}
+    .typed{font-size:20px;line-height:1.45;color:#4a0f2a;min-height:84px;text-align:center}
+
+    .controls{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+    .btn{background:var(--accent);color:white;padding:12px 18px;border-radius:12px;border:0;font-weight:600;cursor:pointer;box-shadow:0 8px 18px rgba(255,91,138,0.18)}
+    .btn.secondary{background:transparent;color:var(--accent);border:1px solid rgba(255,91,138,0.14)}
+
+    .mini-wishes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:center}
+    .wish-chip{background:var(--glass);padding:10px 12px;border-radius:12px;font-weight:600;color:#7a213a;border:1px solid rgba(122,33,58,0.06)}
+
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(12,8,14,0.45);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .28s}
+    .modal.open{opacity:1;pointer-events:auto}
+    .modal-card{width:min(720px,92%);background:white;border-radius:16px;padding:26px;box-shadow:0 18px 60px rgba(0,0,0,0.28)}
+    .modal-card h2{margin-top:0}
+    .close{background:transparent;border:0;font-size:20px;cursor:pointer;padding:8px}
+
+    #confetti{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+
+    /* адаптив */
+    @media (max-width:600px){
+      h1{font-size:24px}
+      .photo{width:120px;height:120px}
+      .typed{font-size:16px}
+      .btn{padding:10px 14px;font-size:14px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hearts" id="hearts"></div>
+
+    <div class="photo">
+      <img src="https://cdn.discordapp.com/attachments/1402929282564493352/1423344639544524930/WhatsApp_2025-10-02_21.20.40_42422f44.jpg?ex=68dff87e&is=68dea6fe&hm=52d3f61a0f23a516b8fa38d5eaadc2b8f481635226d8f78808dd54853c15cf88&" alt="Моя мама">
+    </div>
+
+    <h1>С Днём Рождения, Мама!</h1>
+    <p class="lead">Пусть каждый день будет полон тепла, улыбок и маленьких чудес ✨</p>
+
+    <div class="wish">
+      <div class="typed" id="typed"></div>
+      <div class="controls">
+        <button class="btn" id="openGift">Открыть подарок</button>
+        <button class="btn secondary" id="playMelody">Включить мелодию</button>
+      </div>
+      <div class="mini-wishes" id="miniWishes"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Моей любимой маме</h2>
+        <button class="close" id="closeModal">✕</button>
+      </div>
+      <p style="color:#5a1a34;line-height:1.5">
+        Дорогая мама, спасибо за твою любовь, поддержку и заботу. 
+        Ты — мой главный герой. Желаю крепкого здоровья, радости в мелочах 
+        и исполнения самых тёплых желаний. Люблю тебя безгранично.
+      </p>
+      <p style="margin-top:16px;font-weight:700;color:#7a213a">
+        С любовью, твой сын Таир 💖
+      </p>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    // сердечки
+    const heartsEl=document.getElementById('hearts');
+    function createHeart(){
+      const h=document.createElement('div');
+      h.className='heart';
+      h.style.left=Math.random()*100+'vw';
+      h.style.animationDuration=3+Math.random()*5+'s';
+      h.style.background=`hsl(${Math.random()*360},70%,70%)`;
+      heartsEl.appendChild(h);
+      setTimeout(()=>h.remove(),8000);
+    }
+    setInterval(createHeart,400);
+
+    // typing wishes
+    const wishes=['Денег и много любви тебе.','Здоровья, радости и уютных вечеров.','Пусть сбудутся самые тёплые мечты.','Ты — самая лучшая мама на свете!'];
+    const typedEl=document.getElementById('typed');
+    let wi=0;
+    function type(s){
+      typedEl.textContent='';
+      let i=0;let t=setInterval(()=>{
+        typedEl.textContent+=s[i]||'';i++;
+        if(i>=s.length) clearInterval(t);
+      },50);
+    }
+    function cycle(){type(wishes[wi]);wi=(wi+1)%wishes.length}
+    cycle();setInterval(cycle,4000);
+
+    // chips
+    const mini=document.getElementById('miniWishes');
+    ['Здоровья','Любви','Радости','Счастья','Улыбок'].forEach(c=>{
+      const d=document.createElement('div');d.className='wish-chip';d.textContent=c;mini.appendChild(d);
+    });
+
+    // modal
+    const modal=document.getElementById('modal');
+    document.getElementById('openGift').onclick=()=>modal.classList.add('open');
+    document.getElementById('closeModal').onclick=()=>modal.classList.remove('open');
+    modal.addEventListener('click',e=>{if(e.target===modal) modal.classList.remove('open')});
+
+    // музыка (mp3 файл рядом с html)
+    const melodyBtn=document.getElementById('playMelody');
+    let audio=new Audio("song.mp3");
+    melodyBtn.onclick=()=>audio.play();
+  </script>
+</body>
+</html>
